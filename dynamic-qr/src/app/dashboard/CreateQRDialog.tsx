@@ -6,8 +6,9 @@ export function CreateQRDialog() {
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
-  const [mode, setMode] = useState<'redirect' | 'youtube_stack'>('redirect');
   const [rootUrl, setRootUrl] = useState('');
+  const [fallbackUrl, setFallbackUrl] = useState('');
+  const [clientId, setClientId] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -36,7 +37,13 @@ export function CreateQRDialog() {
       const res = await fetch('/api/qr', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, slug, mode, root_url: rootUrl }),
+        body: JSON.stringify({ 
+          name, 
+          slug, 
+          root_url: rootUrl, 
+          fallback_url: fallbackUrl,
+          client_id: clientId || null,
+        }),
       });
 
       const data = await res.json();
@@ -69,8 +76,8 @@ export function CreateQRDialog() {
           <div className="flex min-h-full items-center justify-center p-4">
             <div className="fixed inset-0 bg-black/50 transition-opacity" onClick={() => setIsOpen(false)} />
             
-            <div className="relative bg-white rounded-xl shadow-xl max-w-md w-full">
-              <div className="flex items-center justify-between p-4 border-b border-gray-200">
+            <div className="relative bg-white rounded-xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+              <div className="flex items-center justify-between p-4 border-b border-gray-200 sticky top-0 bg-white z-10">
                 <h2 id="modal-title" className="text-lg font-semibold text-gray-900">Create QR Code</h2>
                 <button
                   onClick={() => setIsOpen(false)}
@@ -108,7 +115,7 @@ export function CreateQRDialog() {
 
                 <div>
                   <label htmlFor="slug" className="block text-sm font-medium text-gray-700 mb-1">
-                    Slug (URL-friendly)
+                    Slug (URL-friendly, permanent)
                   </label>
                   <input
                     id="slug"
@@ -122,56 +129,59 @@ export function CreateQRDialog() {
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono"
                     disabled={loading}
                   />
-                  <p className="mt-1 text-xs text-gray-500">Lowercase, numbers, hyphens only</p>
+                  <p className="mt-1 text-xs text-gray-500">Lowercase, numbers, hyphens only. Cannot be changed later.</p>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Mode</label>
-                  <div className="flex gap-4">
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="mode"
-                        value="redirect"
-                        checked={mode === 'redirect'}
-                        onChange={() => setMode('redirect')}
-                        className="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500"
-                      />
-                      <span className="text-sm text-gray-700">Redirect Link</span>
-                    </label>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="mode"
-                        value="youtube_stack"
-                        checked={mode === 'youtube_stack'}
-                        onChange={() => setMode('youtube_stack')}
-                        className="h-4 w-4 text-purple-600 border-gray-300 focus:ring-purple-500"
-                      />
-                      <span className="text-sm text-gray-700">YouTube Stack</span>
-                    </label>
-                  </div>
+                  <label htmlFor="rootUrl" className="block text-sm font-medium text-gray-700 mb-1">
+                    Target URL (Destination)
+                  </label>
+                  <input
+                    id="rootUrl"
+                    type="url"
+                    placeholder="https://example.com"
+                    value={rootUrl}
+                    onChange={(e) => setRootUrl(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    disabled={loading}
+                  />
+                  <p className="mt-1 text-xs text-gray-500">The URL visitors will be redirected to. Can be changed anytime.</p>
                 </div>
 
-                {mode === 'redirect' && (
-                  <div>
-                    <label htmlFor="rootUrl" className="block text-sm font-medium text-gray-700 mb-1">
-                      Target URL
-                    </label>
-                    <input
-                      id="rootUrl"
-                      type="url"
-                      placeholder="https://example.com"
-                      value={rootUrl}
-                      onChange={(e) => setRootUrl(e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      disabled={loading}
-                    />
-                    <p className="mt-1 text-xs text-gray-500">Any valid URL (can be changed later)</p>
-                  </div>
-                )}
+                <div>
+                  <label htmlFor="fallbackUrl" className="block text-sm font-medium text-gray-700 mb-1">
+                    Fallback URL (Optional)
+                  </label>
+                  <input
+                    id="fallbackUrl"
+                    type="url"
+                    placeholder="https://fallback.example.com"
+                    value={fallbackUrl}
+                    onChange={(e) => setFallbackUrl(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    disabled={loading}
+                  />
+                  <p className="mt-1 text-xs text-gray-500">Used when QR is inactive or subscription expires.</p>
+                </div>
 
-                <div className="flex justify-end gap-3 pt-4">
+                <div>
+                  <label htmlFor="clientId" className="block text-sm font-medium text-gray-700 mb-1">
+                    Assign to Client (Optional)
+                  </label>
+                  <select
+                    id="clientId"
+                    value={clientId}
+                    onChange={(e) => setClientId(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    disabled={loading}
+                  >
+                    <option value="">— No client (Available for reassignment) —</option>
+                    {/* Clients will be loaded dynamically in a future enhancement */}
+                  </select>
+                  <p className="mt-1 text-xs text-gray-500">Assign to a client for ownership tracking.</p>
+                </div>
+
+                <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
                   <button
                     type="button"
                     onClick={() => setIsOpen(false)}

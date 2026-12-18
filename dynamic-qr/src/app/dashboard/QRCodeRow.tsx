@@ -8,12 +8,16 @@ interface QRCodeRowProps {
     id: string;
     name: string;
     slug: string;
-    mode: 'redirect' | 'youtube_stack';
+    mode: 'redirect';
     root_url: string;
     active: boolean;
     scan_count: number;
     created_at: string;
     updated_at: string;
+    client_id: string | null;
+    subscription_status: string;
+    subscription_expires_at: string | null;
+    fallback_url: string | null;
   };
   appUrl: string;
   onDelete: () => void;
@@ -27,7 +31,7 @@ export function QRCodeRow({ qr, appUrl, onDelete, isDeleting }: QRCodeRowProps) 
 
   async function handleCopy() {
     await navigator.clipboard.writeText(qrUrl);
-    setCopySuccess('Copied!');
+    setCopySuccess(qr.id);
     setTimeout(() => setCopySuccess(null), 2000);
   }
 
@@ -37,6 +41,21 @@ export function QRCodeRow({ qr, appUrl, onDelete, isDeleting }: QRCodeRowProps) 
       day: 'numeric',
       year: 'numeric',
     });
+  }
+
+  function getSubscriptionBadge(status: string, expiresAt: string | null) {
+    switch (status) {
+      case 'active':
+        return <span className="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">Active</span>;
+      case 'expired':
+        return <span className="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-800">Expired</span>;
+      case 'cancelled':
+        return <span className="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-800">Cancelled</span>;
+      case 'pending':
+        return <span className="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-yellow-100 text-yellow-800">Pending</span>;
+      default:
+        return <span className="inline-flex px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-800">{status}</span>;
+    }
   }
 
   return (
@@ -52,28 +71,18 @@ export function QRCodeRow({ qr, appUrl, onDelete, isDeleting }: QRCodeRowProps) 
       <td className="px-4 py-3">
         <code className="text-sm text-gray-600 font-mono">{qr.slug}</code>
       </td>
-      <td className="px-4 py-3">
-        <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
-          qr.mode === 'redirect'
-            ? 'bg-blue-100 text-blue-800'
-            : 'bg-purple-100 text-purple-800'
-        }`}>
-          {qr.mode === 'redirect' ? 'Redirect' : 'YouTube Stack'}
-        </span>
-      </td>
       <td className="px-4 py-3 max-w-xs">
-        {qr.mode === 'redirect' ? (
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-600 truncate block" title={qr.root_url || '(empty)'}>
-              {qr.root_url || '<span class="text-gray-400">(empty)</span>'}
-            </span>
-          </div>
-        ) : (
-          <span className="text-sm text-gray-500">YouTube Stack page</span>
-        )}
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-gray-600 truncate block" title={qr.root_url || '(empty)'}>
+            {qr.root_url || '<span class="text-gray-400">(empty)</span>'}
+          </span>
+        </div>
       </td>
       <td className="px-4 py-3 text-sm text-gray-900 font-mono tabular-nums">
         {qr.scan_count}
+      </td>
+      <td className="px-4 py-3">
+        {getSubscriptionBadge(qr.subscription_status, qr.subscription_expires_at)}
       </td>
       <td className="px-4 py-3">
         <label className="relative inline-flex items-center cursor-pointer">

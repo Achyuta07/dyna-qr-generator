@@ -18,7 +18,7 @@ export default async function DashboardPage() {
 
   const { data: qrCodes } = await supabase
     .from('qr_codes')
-    .select('id, name, slug, mode, root_url, active, scan_count, created_at, updated_at')
+    .select('id, name, slug, mode, root_url, active, scan_count, created_at, updated_at, client_id, subscription_status, subscription_expires_at, fallback_url, reassignment_count')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false });
 

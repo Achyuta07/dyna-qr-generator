@@ -1,6 +1,7 @@
 /**
  * QR Code Download API: GET /api/qr/[id]/download?format=png|svg
  * Returns 1024px QR code image for the redirect URL
+ * Production-ready: uses NEXT_PUBLIC_APP_URL from environment
  */
 import { createServerClient } from '@/lib/supabase/server';
 import QRCode from 'qrcode';
@@ -13,7 +14,14 @@ export async function GET(
   const { id } = await params;
   const { searchParams } = new URL(request.url);
   const format = searchParams.get('format') || 'png';
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+  
+  // Get the base URL from environment (REQUIRED in production)
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL;
+  
+  if (!appUrl) {
+    console.error('NEXT_PUBLIC_APP_URL not configured');
+    return NextResponse.json({ error: 'Server configuration error' }, { status: 500 });
+  }
 
   const supabase = await createServerClient();
 

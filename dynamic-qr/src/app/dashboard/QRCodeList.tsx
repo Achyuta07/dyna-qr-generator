@@ -3,18 +3,24 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { QRCodeRow } from './QRCodeRow';
+import { CreateQRDialog } from './CreateQRDialog';
 
 interface QRCodeListProps {
   qrCodes: Array<{
     id: string;
     name: string;
     slug: string;
-    mode: 'redirect' | 'youtube_stack';
+    mode: 'redirect';
     root_url: string;
     active: boolean;
     scan_count: number;
     created_at: string;
     updated_at: string;
+    client_id: string | null;
+    subscription_status: string;
+    subscription_expires_at: string | null;
+    fallback_url: string | null;
+    reassignment_count: number;
   }>;
   appUrl: string;
 }
@@ -57,9 +63,9 @@ export default function QRCodeList({ qrCodes, appUrl }: QRCodeListProps) {
             <tr>
               <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Slug</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mode</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Target</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Destination</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Scans</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subscription</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
               <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
             </tr>
@@ -81,5 +87,3 @@ export default function QRCodeList({ qrCodes, appUrl }: QRCodeListProps) {
   );
 }
 
-// Separate client component for the create dialog
-import { CreateQRDialog } from './CreateQRDialog';

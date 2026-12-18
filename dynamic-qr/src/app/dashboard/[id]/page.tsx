@@ -21,7 +21,7 @@ export default async function QREditorPage({ params }: Props) {
 
   const { data: qrCode, error } = await supabase
     .from('qr_codes')
-    .select('id, name, slug, mode, root_url, active, scan_count, created_at, updated_at')
+    .select('id, name, slug, mode, root_url, active, scan_count, created_at, updated_at, client_id, subscription_status, subscription_expires_at, fallback_url, reassignment_count, last_destination_change')
     .eq('id', id)
     .eq('user_id', user.id)
     .single();
@@ -30,23 +30,30 @@ export default async function QREditorPage({ params }: Props) {
     notFound();
   }
 
-  // Fetch YouTube items if in youtube_stack mode
-  let youtubeItems: Array<{ id: string; title: string; url: string; position: number }> = [];
-  if (qrCode.mode === 'youtube_stack') {
-    const { data: items } = await supabase
-      .from('youtube_items')
-      .select('id, title, url, position')
-      .eq('qr_code_id', id)
-      .order('position', { ascending: true });
-    youtubeItems = items || [];
+  // Fetch destination history
+  const { data: history } = await supabase
+    .from('destination_history')
+    .select('id, old_destination, new_destination, changed_at, change_reason')
+    .eq('qr_code_id', id)
+    .order('changed_at', { ascending: false })
+    .limit(50);
+
+  // Fetch client info if assigned
+  let client = null;
+  if (qrCode.client_id) {
+    const { data: clientData } = await supabase
+      .from('clients')
+      .select('id, name, email, company')
+      .eq('id', qrCode.client_id)
+      .single();
+    client = clientData;
   }
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
 
   return (
     <QRCodeEditor
-      qrCode={qrCode}
-      youtubeItems={youtubeItems}
+      qrCode={{ ...qrCode, client, destinationHistory: history || [] }}
       appUrl={appUrl}
     />
   );
