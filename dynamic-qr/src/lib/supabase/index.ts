@@ -1,0 +1,6 @@
+/**
+ * Supabase client exports
+ */
+export { createBrowserClient } from './client';
+export { createServerClient } from './server';
+export { createAdminClient } from './admin';
